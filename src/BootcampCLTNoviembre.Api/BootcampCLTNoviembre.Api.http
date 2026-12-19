@@ -1,0 +1,49 @@
+@host = http://localhost:5246
+
+### Listar productos
+GET {{host}}/api/v1/products
+Accept: application/json
+
+### Obtener un producto
+GET {{host}}/api/v1/products/1
+Accept: application/json
+
+### Crear un producto
+POST {{host}}/api/v1/products
+Content-Type: application/json
+
+{
+  "name": "Teclado mecánico",
+  "description": "Teclado RGB con switches azules",
+  "price": 89.99,
+  "stock": 15
+}
+
+### Actualizar (PUT) un producto
+PUT {{host}}/api/v1/products/1
+Content-Type: application/json
+
+{
+  "name": "Notebook Pro",
+  "description": "Notebook para desarrollo",
+  "price": 1500.00,
+  "stock": 8
+}
+
+### Actualizar parcialmente (PATCH) un producto
+PATCH {{host}}/api/v1/products/1
+Content-Type: application/json
+
+{
+  "price": 1399.00,
+  "stock": 12
+}
+
+### Eliminar un producto
+DELETE {{host}}/api/v1/products/1
+
+### Documento OpenAPI
+GET {{host}}/openapi/v1.json
+
+### Health check
+GET {{host}}/health

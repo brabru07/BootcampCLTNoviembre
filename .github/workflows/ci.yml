@@ -1,0 +1,65 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  SOLUTION: 'BootcampCLTNoviembre.slnx'
+
+jobs:
+  # ---------- Integración continua: restore + build ----------
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION }}
+
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION }} --configuration Release --no-restore
+
+      - name: Publish artifact
+        run: dotnet publish src/BootcampCLTNoviembre.Api/BootcampCLTNoviembre.Api.csproj --configuration Release --no-build --output ./publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-publish
+          path: ./publish
+
+  # ---------- Entrega continua (simulada) ----------
+  deploy:
+    name: Deploy (simulado)
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: api-publish
+          path: ./publish
+
+      - name: Deploy (placeholder)
+        run: |
+          echo "Despliegue automatizado (simulado)."
+          echo "Aquí iría la construcción/push de la imagen Docker y el despliegue en Kubernetes."
+          echo "Ejemplos:"
+          echo "  docker build -t \$IMAGE ./src/BootcampCLTNoviembre.Api"
+          echo "  docker push \$IMAGE"
+          echo "  helm upgrade --install bootcamp ./helm"
