@@ -1,0 +1,11 @@
+# Patrones ignorados al empaquetar el chart
+.DS_Store
+.git/
+.gitignore
+.idea/
+.vscode/
+*.swp
+*.bak
+*.tmp
+*.orig
+*~

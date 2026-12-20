@@ -1,0 +1,27 @@
+# Control de versiones y CI/CD
+.git
+.gitignore
+.github
+
+# Editores e IDEs
+.vs
+.vscode
+.idea
+*.user
+*.suo
+
+# Artefactos de compilación
+**/bin
+**/obj
+publish
+artifacts
+
+# Archivos locales, secretos y orquestación
+.env
+.env.*
+!.env.example
+docker-compose*.yml
+database
+helm
+k8s
+*.md

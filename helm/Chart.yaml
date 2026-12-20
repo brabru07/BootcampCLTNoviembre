@@ -1,0 +1,6 @@
+apiVersion: v2
+name: clt-api
+description: Chart de Helm para BootcampCLTNoviembre API (.NET 10) con PostgreSQL y Seq en Kubernetes/Minikube
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

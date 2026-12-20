@@ -1,0 +1,15 @@
+{{- if and .Values.postgres.enabled .Values.postgres.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "bootcamp.fullname" . }}-postgres-pvc
+  labels:
+    {{- include "bootcamp.labels" . | nindent 4 }}
+    {{- include "bootcamp.selectorLabels" (dict "root" . "component" "postgres") | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.postgres.persistence.size }}
+{{- end }}

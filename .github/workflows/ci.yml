@@ -9,11 +9,12 @@ on:
 env:
   DOTNET_VERSION: '10.0.x'
   SOLUTION: 'BootcampCLTNoviembre.slnx'
+  IMAGE_NAME: 'bootcamp-clt-api'
 
 jobs:
-  # ---------- Integración continua: restore + build ----------
+  # ---------- Integración continua: restore + build + Docker + Helm lint ----------
   build:
-    name: Build
+    name: Build & Validate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -39,6 +40,18 @@ jobs:
           name: api-publish
           path: ./publish
 
+      - name: Build Docker image
+        run: docker build -t ${{ env.IMAGE_NAME }}:${{ github.sha }} .
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint Helm chart
+        run: helm lint ./helm
+
+      - name: Render Helm templates
+        run: helm template bootcamp ./helm --namespace bootcamp-clt > /dev/null
+
   # ---------- Entrega continua (simulada) ----------
   deploy:
     name: Deploy (simulado)
@@ -55,11 +68,23 @@ jobs:
           name: api-publish
           path: ./publish
 
-      - name: Deploy (placeholder)
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Validate release render
         run: |
-          echo "Despliegue automatizado (simulado)."
-          echo "Aquí iría la construcción/push de la imagen Docker y el despliegue en Kubernetes."
-          echo "Ejemplos:"
-          echo "  docker build -t \$IMAGE ./src/BootcampCLTNoviembre.Api"
-          echo "  docker push \$IMAGE"
-          echo "  helm upgrade --install bootcamp ./helm"
+          helm template bootcamp ./helm \
+            --namespace bootcamp-clt \
+            --set api.image.repository=${{ env.IMAGE_NAME }} \
+            --set api.image.tag=${{ github.sha }} > /dev/null
+
+      - name: Deploy (simulado)
+        run: |
+          IMAGE="${{ env.IMAGE_NAME }}:${{ github.sha }}"
+          echo "Despliegue automatizado (simulado) para la imagen $IMAGE"
+          echo "En un entorno con clúster remoto y registry configurado se ejecutaría:"
+          echo "  docker build -t $IMAGE ."
+          echo "  docker push $IMAGE"
+          echo "  helm upgrade --install bootcamp ./helm \\"
+          echo "    --namespace bootcamp-clt --create-namespace \\"
+          echo "    --set api.image.tag=${{ github.sha }}"

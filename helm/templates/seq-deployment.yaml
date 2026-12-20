@@ -1,0 +1,65 @@
+{{- if .Values.seq.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bootcamp.fullname" . }}-seq
+  labels:
+    {{- include "bootcamp.labels" . | nindent 4 }}
+    {{- include "bootcamp.selectorLabels" (dict "root" . "component" "seq") | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "bootcamp.selectorLabels" (dict "root" . "component" "seq") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "bootcamp.labels" . | nindent 8 }}
+        {{- include "bootcamp.selectorLabels" (dict "root" . "component" "seq") | nindent 8 }}
+    spec:
+      containers:
+        - name: seq
+          image: "{{ .Values.seq.image.repository }}:{{ .Values.seq.image.tag }}"
+          imagePullPolicy: {{ .Values.seq.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.seq.service.uiPort }}
+              protocol: TCP
+            - name: ingestion
+              containerPort: {{ .Values.seq.service.ingestionPort }}
+              protocol: TCP
+          env:
+            - name: ACCEPT_EULA
+              value: {{ .Values.seq.acceptEula | quote }}
+            - name: SEQ_FIRSTRUN_NOAUTHENTICATION
+              value: {{ .Values.seq.noAuthentication | quote }}
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: seq-data
+              mountPath: /data
+          resources:
+            {{- toYaml .Values.seq.resources | nindent 12 }}
+      volumes:
+        - name: seq-data
+          {{- if .Values.seq.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "bootcamp.fullname" . }}-seq-pvc
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+{{- end }}

@@ -26,6 +26,7 @@ public sealed class GlobalExceptionHandler : IExceptionHandler
         var (statusCode, title) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Recurso no encontrado"),
+            BadHttpRequestException => (StatusCodes.Status400BadRequest, "Solicitud inválida"),
             _ => (StatusCodes.Status500InternalServerError, "Error interno del servidor")
         };
 

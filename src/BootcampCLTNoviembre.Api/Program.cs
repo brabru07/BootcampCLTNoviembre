@@ -1,12 +1,15 @@
 using Asp.Versioning;
 using BootcampCLTNoviembre.Api.Middleware;
 using BootcampCLTNoviembre.Application;
+using BootcampCLTNoviembre.Infrastructure;
+using BootcampCLTNoviembre.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Observabilidad: Serilog configurado por appsettings (Console + Seq).
+// Observabilidad: Serilog configurado por appsettings y variables de entorno (Console + Seq).
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration)
     .ReadFrom.Services(services)
@@ -32,12 +35,14 @@ builder.Services.AddApiVersioning(options =>
 })
 .AddOpenApi();
 
-// Capas de la aplicación
+// Capas de la aplicación (Clean Architecture)
 builder.Services.AddApplication();
-
-builder.Services.AddHealthChecks();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+// Inicialización / migraciones automáticas (controlado por Database:AutoMigrate)
+await app.Services.InitializeDatabaseAsync(app.Configuration);
 
 // Manejo centralizado de errores -> ProblemDetails (sin filtrar detalles internos)
 app.UseExceptionHandler();
@@ -47,7 +52,17 @@ app.UseSerilogRequestLogging();
 
 app.MapOpenApi().WithDocumentPerVersion();
 app.MapScalarApiReference();
+
+// Health Checks (compatibilidad + sondas separadas para Kubernetes)
 app.MapHealthChecks("/health");
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
 
 app.UseAuthorization();
 app.MapControllers();

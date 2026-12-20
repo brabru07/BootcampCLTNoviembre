@@ -45,5 +45,11 @@ DELETE {{host}}/api/v1/products/1
 ### Documento OpenAPI
 GET {{host}}/openapi/v1.json
 
-### Health check
+### Health check (general)
 GET {{host}}/health
+
+### Health check (liveness)
+GET {{host}}/health/live
+
+### Health check (readiness - PostgreSQL)
+GET {{host}}/health/ready

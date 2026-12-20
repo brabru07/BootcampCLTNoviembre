@@ -1,0 +1,15 @@
+{{- if and .Values.seq.enabled .Values.seq.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "bootcamp.fullname" . }}-seq-pvc
+  labels:
+    {{- include "bootcamp.labels" . | nindent 4 }}
+    {{- include "bootcamp.selectorLabels" (dict "root" . "component" "seq") | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.seq.persistence.size }}
+{{- end }}

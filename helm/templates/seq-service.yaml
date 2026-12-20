@@ -1,0 +1,25 @@
+{{- if .Values.seq.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "bootcamp.fullname" . }}-seq
+  labels:
+    {{- include "bootcamp.labels" . | nindent 4 }}
+    {{- include "bootcamp.selectorLabels" (dict "root" . "component" "seq") | nindent 4 }}
+spec:
+  type: {{ .Values.seq.service.type }}
+  selector:
+    {{- include "bootcamp.selectorLabels" (dict "root" . "component" "seq") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.seq.service.uiPort }}
+      targetPort: http
+      protocol: TCP
+      {{- if and (eq .Values.seq.service.type "NodePort") .Values.seq.service.uiNodePort }}
+      nodePort: {{ .Values.seq.service.uiNodePort }}
+      {{- end }}
+    - name: ingestion
+      port: {{ .Values.seq.service.ingestionPort }}
+      targetPort: ingestion
+      protocol: TCP
+{{- end }}

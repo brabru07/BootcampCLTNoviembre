@@ -9,6 +9,7 @@ namespace BootcampCLTNoviembre.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/products")]
 [Produces("application/json")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 public sealed class ProductsController : ControllerBase
 {
     private readonly IProductService _productService;

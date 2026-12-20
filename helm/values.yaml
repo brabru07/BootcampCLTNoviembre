@@ -1,0 +1,95 @@
+# Valores parametrizables del Chart de Helm para BootcampCLTNoviembre
+
+nameOverride: ""
+fullnameOverride: ""
+
+api:
+  replicaCount: 2
+  image:
+    repository: bootcamp-clt-api
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    type: NodePort
+    port: 8080
+    targetPort: 8080
+    nodePort: 30080
+  env:
+    aspnetcoreEnvironment: Production
+    aspnetcoreUrls: "http://+:8080"
+    autoMigrate: "true"
+  # Usado únicamente si seq.enabled es false
+  externalSeqUrl: "http://localhost:5341"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  probes:
+    startup:
+      path: /health/live
+      failureThreshold: 30
+      periodSeconds: 5
+    liveness:
+      path: /health/live
+      initialDelaySeconds: 10
+      periodSeconds: 15
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readiness:
+      path: /health/ready
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+
+postgres:
+  enabled: true
+  # Usado únicamente si postgres.enabled es false
+  externalHost: ""
+  image:
+    repository: postgres
+    tag: "17-alpine"
+    pullPolicy: IfNotPresent
+  database: bootcamp_clt
+  username: postgres
+  # En producción sobrescribir con --set postgres.password=... o un gestor de secretos externo
+  password: postgres
+  port: 5432
+  persistence:
+    enabled: true
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+seq:
+  enabled: true
+  image:
+    repository: datalust/seq
+    tag: "2024.3"
+    pullPolicy: IfNotPresent
+  acceptEula: "Y"
+  # Solo para entornos locales / Minikube; en producción usar autenticación
+  noAuthentication: "True"
+  service:
+    type: NodePort
+    uiPort: 80
+    uiNodePort: 30534
+    ingestionPort: 5341
+  persistence:
+    enabled: true
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
